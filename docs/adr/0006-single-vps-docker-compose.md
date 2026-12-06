@@ -26,3 +26,11 @@ Hosting must be trivial (owner requirement) and data must stay in the EU. ML run
 ## Consequences
 - Need a `Dockerfile` for the app, `deploy/compose.yml`, `.env.example`, a backup script and a short runbook.
 - Moving to a cloud later = point S3 settings at the provider and use a managed Postgres with the same extensions.
+
+## Addendum 2026-12-06: releases deploy automatically
+- A pushed tag `v*` that passes all CI jobs is built into an image on GitHub-hosted runners, pushed to ghcr.io
+  and deployed over SSH by `.github/workflows/deploy.yml` -> `deploy/deploy.sh` (key restricted to that script
+  by a forced command; host key pinned). Rollback = run the Deploy workflow with an older tag.
+- Not on every push to `main`: the owner picks when users get a change, and `main` may hold unfinished work.
+- Rejected: building the app image on the 4 GB server (memory next to the running app); a self-hosted runner
+  (public repo: fork PRs could target it; GitHub-hosted runners are free for public repos).

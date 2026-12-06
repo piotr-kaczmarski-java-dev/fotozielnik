@@ -29,11 +29,9 @@ first users can start importing early and their real data tunes M2/M3.
 - ~~Deploy to the VPS with HTTPS~~ (done 2026-11-22: Hetzner Cloud, Helsinki, lean start 2 vCPU / 4 GB +
   50 GB volume, temporary sslip.io hostname until the domain is bought).
 - Import one real archive (~20 GB); benchmark processing on the small server (R2).
-- TODO: automatic deploy on push to `main`: after all CI jobs pass, build the app image in GitHub Actions, push
-  to ghcr.io (repo is public), SSH to the server with a key restricted to `deploy/deploy.sh` (forced command):
-  git pull, rebuild postgres/garage only if changed, pull app image, `up -d`, health check. Needs
-  `APP_IMAGE` in `deploy/compose.yml`, secrets `DEPLOY_SSH_KEY` + `DEPLOY_HOST`, note in ADR-0006 and
-  deploy/README. (Agreed 2026-11-22; building on the 4 GB server was rejected - memory.)
+- ~~Automatic deploy~~ (done 2026-12-06, not yet set up on the server): a pushed `v*` tag that passes CI is
+  built into an image on ghcr.io and deployed over SSH (`deploy/deploy.sh`, forced-command key); manual
+  rollback by tag. Tag releases instead of deploying every push to `main` (ADR-0006 addendum).
 - Off-site backups (`backup.sh` + rclone remote, e.g. B2 EU or own PC) and one restore: postponed while the
   server only holds copies of the father's originals (Hetzner server backups cover DB + `.env`, not the
   volume). **Must be done before users enter data that exists only on the server (M2 edits, M3 confirmations).**
@@ -54,6 +52,7 @@ first users can start importing early and their real data tunes M2/M3.
 ## Change history
 | Date | Change |
 |---|---|
+| 2026-12-06 | Automatic deploy of release tags (CI -> ghcr.io -> SSH) |
 | 2026-11-22 | Deployed on Hetzner (lean 4 GB server while there is one user); next: backups, real archive |
 | 2026-11-19 | ML spike: BioCLIP 2 int8 via ONNX in Java chosen (ADR-0010) |
 | 2026-11-19 | M1 backend, frontend and deploy files done; next: VPS + real archive |

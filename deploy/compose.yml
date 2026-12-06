@@ -1,7 +1,8 @@
 # Production stack on one VPS (ADR-0006): Caddy (HTTPS) -> app -> Postgres + Garage (S3).
 # Only Caddy is reachable from outside. Secrets come from deploy/.env (template: .env.example next to this file).
 #
-#   cd deploy && docker compose up -d --build        # first start and every deploy
+#   cd deploy && docker compose up -d --build        # first start (builds the app image on the server)
+#   deploy/deploy.sh v0.3.0                          # a release: app image from ghcr.io (normally run by CI)
 #   docker compose logs -f app                       # logs
 # See deploy/README.md for setup, backups and restore.
 name: fotozielnik-prod
@@ -28,7 +29,8 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
-    image: fotozielnik/app:latest
+    # Set by deploy.sh to the release image CI pushed to ghcr.io; without it compose builds the image here.
+    image: ${APP_IMAGE:-fotozielnik/app:latest}
     restart: unless-stopped
     depends_on:
       postgres:
