@@ -5,7 +5,8 @@ One EU VPS running `deploy/compose.yml` (ADR-0006): **Caddy** (HTTPS, the only p
 
 ## First setup
 
-1. VPS with Docker + compose plugin; DNS `A`/`AAAA` record of the domain pointing at it; ports 80 and 443 open.
+1. VPS with Docker + compose plugin; DNS `A`/`AAAA` records of the domain **and** `www.<domain>` pointing at it
+   (www redirects to the bare domain; give an AAAA only if IPv6 works, or Let's Encrypt fails); ports 80 and 443 open.
 2. Mount the big volume, e.g. at `/mnt/photos` (Garage data lives there, see `PHOTOS_DIR`).
 3. Get the code onto the server (e.g. `git clone` to `/opt/fotozielnik`). For automatic deploys see
    "One-time setup for automatic deploys" below.

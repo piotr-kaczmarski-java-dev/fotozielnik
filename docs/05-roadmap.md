@@ -27,7 +27,7 @@ first users can start importing early and their real data tunes M2/M3.
   (folder picker/drop, hashing workers, parallel upload with retries, live progress), admin users, account;
   e2e `login.spec.ts`, `import.spec.ts` on an isolated stack.
 - ~~Deploy to the VPS with HTTPS~~ (done 2026-11-22: Hetzner Cloud, Helsinki, lean start 2 vCPU / 4 GB +
-  50 GB volume, temporary sslip.io hostname until the domain is bought).
+  50 GB volume; domain fotozielnik.pl since 2026-12-06, DNS at home.pl, `www.` redirects to it).
 - Import one real archive (~20 GB); benchmark processing on the small server (R2).
 - ~~Automatic deploy~~ (done 2026-12-06, not yet set up on the server): a pushed `v*` tag that passes CI is
   built into an image on ghcr.io and deployed over SSH (`deploy/deploy.sh`, forced-command key); manual

@@ -6,7 +6,7 @@
 # 1. check out the tag (then re-run itself, so changes to this script apply to the same deploy),
 # 2. rebuild postgres/garage (build cache: a no-op unless docker/ changed),
 # 3. pull the app image CI built for the tag and pin it as APP_IMAGE in .env,
-# 4. restart what changed and wait until every service is healthy.
+# 4. restart what changed (Caddy too, if the Caddyfile changed) and wait until every service is healthy.
 # The app image is never built here: building on the small server was rejected (memory, roadmap 2026-11-22).
 set -euo pipefail
 
@@ -53,6 +53,13 @@ docker compose build --quiet postgres garage
 
 log "starting $TAG"
 docker compose up -d --no-build --remove-orphans --wait --wait-timeout 300
+
+# Caddyfile is a single-file bind mount: git checkout replaces the file, the running container keeps the old one.
+# Restart Caddy only when the config actually changed (a restart drops open connections for a second).
+if ! docker compose exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile; then
+    log "Caddyfile changed: restarting caddy"
+    docker compose restart caddy
+fi
 
 log "removing old app images"
 docker images "$IMAGE_REPO" --format '{{.Repository}}:{{.Tag}}' | grep -vxF "$APP_IMAGE" | xargs -r docker rmi || true
